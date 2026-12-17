@@ -1,0 +1,105 @@
+@baseUrl = http://localhost:3000/api
+@accessToken = replace-with-access-token
+@communityId = replace-with-community-id
+
+### Register (public; stores refreshToken in a cookie)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "a-strong-password-123",
+  "displayName": "Community Admin"
+}
+
+### Login (public; stores refreshToken in a cookie)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "a-strong-password-123"
+}
+
+### Current user
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{accessToken}}
+
+### Update current user's profile
+PATCH {{baseUrl}}/users/me
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "profile": { "bio": "I build community software." },
+  "skills": ["TypeScript", "NestJS", "MongoDB"]
+}
+
+### Create a community (creator becomes admin)
+POST {{baseUrl}}/communities
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Youth Developers",
+  "description": "A community for software learners."
+}
+
+### Join as the signed-in user; the role is forced to member
+POST {{baseUrl}}/memberships
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "communityId": "{{communityId}}"
+}
+
+### Edit community (admin only)
+PATCH {{baseUrl}}/communities/{{communityId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "description": "Updated description."
+}
+
+### Refresh (client must preserve the refreshToken cookie)
+POST {{baseUrl}}/auth/refresh
+
+### Logout (client must preserve the refreshToken cookie)
+POST {{baseUrl}}/auth/logout
+
+### Notifications: current user's inbox
+GET {{baseUrl}}/notifications/me?limit=25
+Authorization: Bearer {{accessToken}}
+
+### Notifications: mark one item read
+PATCH {{baseUrl}}/notifications/{{notificationId}}/read
+Authorization: Bearer {{accessToken}}
+
+### Notifications: mark everything read
+POST {{baseUrl}}/notifications/read-all
+Authorization: Bearer {{accessToken}}
+
+### Events: module manifest (requires ENABLE_EVENTS_MODULE=true)
+GET {{baseUrl}}/events/manifest
+
+### Events: list/search
+GET {{baseUrl}}/events?search=coding
+
+### Events: detail
+GET {{baseUrl}}/events/{{eventId}}
+
+### Events: create
+POST {{baseUrl}}/events
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Community coding meetup",
+  "description": "A practical coding session for beginners.",
+  "startsAt": "2027-01-10T09:00:00.000Z",
+  "endsAt": "2027-01-10T11:00:00.000Z",
+  "location": "Garissa Learning Hub",
+  "isOnline": false
+}
